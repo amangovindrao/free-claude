@@ -22,7 +22,6 @@ LAUNCHER_TEMP_DIRNAME = "launchers"
 CODE_STATE_DIRNAME = "code"
 FCC_DATABASE_FILENAME = "fcc.db"
 CODE_DATABASE_FILENAME = "code.db"
-ANALYTICS_DATABASE_FILENAME = "analytics.db"
 CODE_LOCK_FILENAME = "code.lock"
 
 
@@ -65,11 +64,6 @@ def launcher_temp_dir_path() -> Path:
 def fcc_database_path() -> Path:
     """Return the shared FCC database path."""
     return config_dir_path() / FCC_DATABASE_FILENAME
-
-
-def analytics_database_path() -> Path:
-    """Return the local traffic and UI analytics database path."""
-    return config_dir_path() / ANALYTICS_DATABASE_FILENAME
 
 
 def legacy_code_database_path() -> Path:
