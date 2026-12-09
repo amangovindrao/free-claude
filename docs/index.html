@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free Claude Code — Claude Liquid-Glass OS Edition</title>
+    <meta
+      name="description"
+      content="Route Claude Code, Codex, OpenCode, Cline, and Aider through 61 AI providers with a Claude Warm Obsidian Liquid-Glass interface and automatic NVIDIA NIM multi-key failover."
+    />
+    <link rel="icon" href="./assets/app-icon.svg" />
+    <style>
+      :root,
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --bg-page: #080808;
+        --bg-section: #100f0d;
+        --surface-1: #171513;
+        --surface-2: #1c1a17;
+        --panel: rgba(23, 21, 19, 0.58);
+        --card: rgba(26, 24, 21, 0.66);
+        --card-hover: rgba(36, 33, 29, 0.82);
+        --code-bg: rgba(12, 11, 10, 0.88);
+
+        --ink: #ffffff;
+        --ink-secondary: #c7c1b8;
+        --ink-muted: #a39d94;
+        --line: rgba(255, 255, 255, 0.09);
+        --line-strong: rgba(255, 255, 255, 0.16);
+
+        --accent: #d97757;
+        --accent-hover: #e4896a;
+        --accent-text: #ea9173;
+        --accent-muted: rgba(217, 119, 87, 0.14);
+        --accent-border: rgba(217, 119, 87, 0.42);
+        --accent-halo: rgba(217, 119, 87, 0.18);
+        --cta-ink: #06100b;
+        --star: #fbbf55;
+        --ok: #4ade80;
+
+        --glass-blur: blur(18px) saturate(140%);
+        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        --glass-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+        --bevel-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(217, 119, 87, 0.24) 100%);
+        --bubble-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(217, 119, 87, 0.16) 100%);
+        --bubble-border: rgba(255, 255, 255, 0.14);
+        --bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 -1px 1px rgba(217, 119, 87, 0.35), 0 0 18px rgba(217, 119, 87, 0.14);
+        --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.32);
+        --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+
+        --font-sans: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+
+        --bg-page: #f6f3ec;
+        --bg-section: #ede8dd;
+        --surface-1: #ffffff;
+        --surface-2: #ede7db;
+        --panel: rgba(255, 255, 255, 0.74);
+        --card: rgba(255, 255, 255, 0.84);
+        --card-hover: #ffffff;
+        --code-bg: #171513;
+
+        --ink: #171411;
+        --ink-secondary: #3e3731;
+        --ink-muted: #6d635a;
+        --line: rgba(23, 20, 17, 0.09);
+        --line-strong: rgba(23, 20, 17, 0.16);
+
+        --accent: #d97757;
+        --accent-hover: #e4896a;
+        --accent-text: #a54829;
+        --accent-muted: rgba(217, 119, 87, 0.12);
+        --accent-border: rgba(217, 119, 87, 0.42);
+        --accent-halo: rgba(217, 119, 87, 0.2);
+        --cta-ink: #06100b;
+        --star: #b45309;
+        --ok: #15803d;
+
+        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        --glass-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(23, 20, 17, 0.05);
+        --bevel-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(23, 20, 17, 0.06) 52%, rgba(217, 119, 87, 0.24) 100%);
+        --bubble-bg: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.86) 60%, rgba(217, 119, 87, 0.24) 100%);
+        --bubble-border: #ffffff;
+        --bubble-shadow: inset 0 1px 0 #ffffff, 0 4px 14px rgba(165, 72, 41, 0.14);
+        --shadow-sm: 0 6px 18px rgba(23, 20, 17, 0.06);
+        --shadow-lg: 0 22px 54px rgba(23, 20, 17, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--bg-page);
+        color: var(--ink-secondary);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      code,
+      pre,
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Atmospheric Glow Orbs */
+      .ambient-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .ambient-glow-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(120px);
+      }
+
+      .ambient-glow-primary {
+        top: -200px;
+        right: -140px;
+        width: 720px;
+        height: 580px;
+        background: radial-gradient(circle, rgba(217, 119, 87, 0.2) 0%, rgba(217, 119, 87, 0.05) 48%, transparent 72%);
+      }
+
+      .ambient-glow-secondary {
+        bottom: -240px;
+        left: -120px;
+        width: 640px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(235, 168, 128, 0.11) 0%, rgba(217, 119, 87, 0.03) 50%, transparent 72%);
+      }
+
+      .container {
+        width: min(1160px, calc(100vw - 32px));
+        margin: 0 auto;
+      }
+
+      /* Frosted Top Navigation */
+      .site-header {
+        position: sticky;
+        top: 16px;
+        z-index: 60;
+        width: min(1160px, calc(100vw - 32px));
+        margin: 16px auto 0;
+      }
+
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 14px 10px 18px;
+        border-radius: 9999px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        box-shadow: var(--glass-highlight), var(--shadow-sm);
+      }
+
+      .nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .nav-brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+
+      /* Sliding Liquid Bubble Track (.lg-bubble) */
+      .bubble-track {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 9999px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+
+      .bubble-track.transparent-track {
+        border-color: transparent;
+        background: transparent;
+      }
+
+      .lg-bubble {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        border-radius: 9999px;
+        background: var(--bubble-bg);
+        border: 1px solid var(--bubble-border);
+        backdrop-filter: blur(10px) saturate(190%);
+        -webkit-backdrop-filter: blur(10px) saturate(190%);
+        box-shadow: var(--bubble-shadow);
+        pointer-events: none;
+        opacity: 0;
+        transition:
+          transform 420ms var(--ease-spring),
+          width 320ms var(--ease-spring),
+          height 320ms var(--ease-spring),
+          opacity 180ms ease;
+      }
+
+      .track-item {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 9999px;
+        border: 0;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 160ms var(--ease-out);
+      }
+
+      .track-item:hover {
+        color: var(--ink);
+      }
+
+      .track-item.active {
+        color: var(--ink);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 9999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent-border);
+        background: var(--card-hover);
+        color: var(--accent-text);
+      }
+
+      :root[data-theme="dark"] .theme-icon-moon {
+        display: none;
+      }
+      :root[data-theme="light"] .theme-icon-sun {
+        display: none;
+      }
+
+      /* Pill Buttons & .lg-cta */
+      .lg-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 22px;
+        border-radius: 9999px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--cta-ink);
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background-color 160ms var(--ease-out),
+          border-color 160ms var(--ease-out),
+          box-shadow 180ms var(--ease-out),
+          transform 140ms var(--ease-out);
+      }
+
+      .lg-cta:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        box-shadow: 0 0 0 6px var(--accent-halo);
+      }
+
+      .lg-cta:active {
+        transform: scale(0.98);
+      }
+
+      .pill-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 9999px;
+        border: 1px solid var(--line-strong);
+        background: var(--panel);
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        box-shadow: var(--glass-highlight);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          border-color 160ms var(--ease-out),
+          background-color 160ms var(--ease-out),
+          box-shadow 180ms var(--ease-out);
+      }
+
+      .pill-secondary:hover {
+        border-color: var(--accent-border);
+        background: var(--card-hover);
+        box-shadow: var(--glass-highlight), 0 0 0 4px var(--accent-halo);
+      }
+
+      .nav-star {
+        min-height: 38px;
+        padding: 0 16px;
+        font-size: 13px;
+      }
+
+      /* Hero Section */
+      .hero {
+        padding: 64px 0 40px;
+        text-align: center;
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 9999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-muted);
+        color: var(--accent-text);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .hero h1 {
+        margin: 22px auto 16px;
+        max-width: 860px;
+        color: var(--ink);
+        font-size: clamp(2.25rem, 5.4vw, 4.1rem);
+        font-weight: 700;
+        line-height: 1.03;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+      }
+
+      .hero-accent {
+        color: var(--accent);
+      }
+
+      .hero-subtitle {
+        margin: 0 auto 28px;
+        max-width: 680px;
+        font-size: clamp(1rem, 1.3vw, 1.15rem);
+        color: var(--ink-secondary);
+      }
+
+      .hero-cta-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .hero-star-note {
+        margin: 0 auto 40px;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .hero-star-note a {
+        color: var(--accent-text);
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .hero-star-note a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* Hero Interactive Screenshot Frame */
+      .preview-shell {
+        padding: 16px;
+        border-radius: 28px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        box-shadow: var(--glass-highlight), var(--shadow-lg);
+      }
+
+      .preview-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        padding: 0 4px;
+      }
+
+      .preview-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink-muted);
+        font-size: 12px;
+      }
+
+      .preview-stage {
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface-1);
+      }
+
+      .preview-stage img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Section Layout */
+      .section {
+        padding: 56px 0;
+        scroll-margin-top: 96px;
+      }
+
+      .hero,
+      .site-footer {
+        scroll-margin-top: 96px;
+      }
+
+      .section-head {
+        margin-bottom: 28px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.35rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .section-head p {
+        margin: 0;
+        max-width: 660px;
+        color: var(--ink-muted);
+        font-size: 15px;
+      }
+
+      /* 3D Beveled Liquid-Glass Cards (.glass-3d) */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .glass-3d {
+        position: relative;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        padding: 24px;
+        background: var(--card);
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        box-shadow: var(--glass-bevel), var(--shadow-sm);
+        transition:
+          transform 240ms var(--ease-out),
+          border-color 240ms var(--ease-out),
+          background-color 240ms var(--ease-out),
+          box-shadow 240ms var(--ease-out);
+      }
+
+      .glass-3d::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: var(--bevel-gradient);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.72;
+      }
+
+      .glass-3d:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-border);
+        background: var(--card-hover);
+        box-shadow: var(--glass-bevel), 0 16px 34px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--accent-halo);
+      }
+
+      .card-index {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        background: var(--accent-muted);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-text);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .glass-3d h3 {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .glass-3d p {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 14px;
+      }
+
+      /* Install Guide Panel */
+      .install-shell {
+        padding: 28px;
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        box-shadow: var(--glass-highlight), var(--shadow-sm);
+      }
+
+      .install-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .install-steps {
+        display: grid;
+        gap: 16px;
+      }
+
+      .step-card {
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        box-shadow: var(--glass-highlight);
+      }
+
+      .step-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .step-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .step-num {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        background: var(--accent);
+        color: var(--cta-ink);
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .step-desc {
+        margin: 0 0 12px;
+        color: var(--ink-muted);
+        font-size: 14px;
+      }
+
+      .code-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line-strong);
+        background: var(--code-bg);
+        color: #faf7f2;
+      }
+
+      .code-box + .code-box {
+        margin-top: 8px;
+      }
+
+      .code-box pre {
+        margin: 0;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .copy-btn {
+        flex-shrink: 0;
+        min-height: 32px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+      }
+
+      .copy-btn:hover {
+        border-color: var(--accent-border);
+        background: rgba(217, 119, 87, 0.22);
+      }
+
+      .copy-btn.copied {
+        border-color: rgba(74, 222, 128, 0.45);
+        color: #4ade80;
+      }
+
+      .cmd-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .cmd-chip {
+        padding: 6px 12px;
+        border-radius: 9999px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      /* Footer & Special Thanks to Alishahryar1 */
+      .site-footer {
+        padding: 32px 0 56px;
+      }
+
+      .thanks-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        padding: 28px;
+        border-radius: 24px;
+      }
+
+      .thanks-copy {
+        max-width: 680px;
+      }
+
+      .thanks-label {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: var(--accent-muted);
+        border: 1px solid var(--accent-border);
+        color: var(--accent-text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .thanks-copy h2 {
+        margin: 0 0 8px;
+        color: var(--ink);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .thanks-copy h2 a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .thanks-copy h2 a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .thanks-copy p {
+        margin: 0;
+        color: var(--ink-secondary);
+        font-size: 14px;
+      }
+
+      .thanks-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .footer-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        padding: 0 8px;
+        color: var(--ink-muted);
+        font-size: 12px;
+      }
+
+      @media (max-width: 900px) {
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .nav-links-wrap {
+          display: none;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .preview-shell,
+        .install-shell,
+        .glass-3d {
+          backdrop-filter: blur(10px) saturate(130%);
+          -webkit-backdrop-filter: blur(10px) saturate(130%);
+        }
+        .track-item,
+        .copy-btn {
+          min-height: 44px;
+        }
+        .install-shell {
+          padding: 20px 16px;
+        }
+        .thanks-card {
+          padding: 22px 18px;
+        }
+        .nav-star span {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-backdrop" aria-hidden="true">
+      <span class="ambient-glow-orb ambient-glow-primary"></span>
+      <span class="ambient-glow-orb ambient-glow-secondary"></span>
+    </div>
+
+    <header class="site-header">
+      <nav class="nav-bar" aria-label="Primary navigation">
+        <a class="nav-brand" href="#overview">
+          <img src="./assets/app-icon.svg" alt="" />
+          <span>Free Claude Code</span>
+        </a>
+
+        <div class="nav-links-wrap">
+          <div class="bubble-track transparent-track" data-bubble-group="nav">
+            <div class="lg-bubble" aria-hidden="true"></div>
+            <a class="track-item active" href="#overview">Overview</a>
+            <a class="track-item" href="#install">Install</a>
+            <a class="track-item" href="#features">Architecture</a>
+            <a class="track-item" href="#thanks">Special Thanks</a>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to light theme"
+            title="Switch to light theme"
+          >
+            <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <a
+            id="heroNavStar"
+            class="pill-secondary nav-star"
+            href="https://github.com/amangovindrao/free-claude"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Star amangovindrao/free-claude on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--star)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span>Star</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section id="overview" class="hero container">
+        <span class="hero-eyebrow">Claude Liquid-Glass OS · Multi-Key NVIDIA Failover</span>
+        <h1>
+          Run Claude Code on <span class="hero-accent">61+ providers</span> without rate-limit stops.
+        </h1>
+        <p class="hero-subtitle">
+          A local multi-provider proxy for Claude Code, Codex, OpenCode, Cline, Aider, and VS Code — featuring a frosted Claude obsidian UI and automatic NVIDIA NIM key rotation when limits hit.
+        </p>
+
+        <div class="hero-cta-row">
+          <a
+            id="heroStarButton"
+            class="lg-cta"
+            href="https://github.com/amangovindrao/free-claude"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span>Star on GitHub</span>
+          </a>
+          <a class="pill-secondary" href="#install">How to Install ↓</a>
+          <a id="openAdminLink" class="pill-secondary" href="/admin">Open Local Admin</a>
+        </div>
+
+        <p class="hero-star-note">
+          Like this edition? Give a ★ star to
+          <a href="https://github.com/amangovindrao/free-claude" target="_blank" rel="noopener noreferrer">github.com/amangovindrao/free-claude</a>
+          to bookmark updates and support the project.
+        </p>
+
+        <div class="preview-shell">
+          <div class="preview-toolbar">
+            <span class="preview-meta mono">Admin UI · 127.0.0.1:8082/admin</span>
+            <div class="bubble-track" data-bubble-group="preview" role="tablist" aria-label="UI preview mode">
+              <div class="lg-bubble" aria-hidden="true"></div>
+              <button class="track-item active" type="button" role="tab" aria-selected="true" data-preview="dark">Dark Obsidian</button>
+              <button class="track-item" type="button" role="tab" aria-selected="false" data-preview="light">Light Parchment</button>
+              <button class="track-item" type="button" role="tab" aria-selected="false" data-preview="nvidia">NVIDIA Multi-Key</button>
+            </div>
+          </div>
+          <div class="preview-stage">
+            <img
+              id="previewImage"
+              src="./assets/admin-page.png"
+              alt="Free Claude Code Admin UI in Claude Warm Obsidian Dark Mode"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section container">
+        <div class="section-head">
+          <h2>Built for uninterrupted workflows</h2>
+          <p>
+            Zero vendor lock-in: route every harness through one local proxy designed with translucent liquid-glass clarity and automatic key rotation.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="glass-3d">
+            <span class="card-index mono">01 · Failover</span>
+            <h3>Automatic NVIDIA NIM Key Pool</h3>
+            <p>
+              Add multiple NVIDIA NIM keys in the Admin modal. When Key 1 hits <code>429</code>, quota limits, or auth errors, requests immediately rotate to Key 2 and track isolated per-key cooldowns.
+            </p>
+          </article>
+
+          <article class="glass-3d">
+            <span class="card-index mono">02 · Compatibility</span>
+            <h3>61 Providers, 4 Native APIs</h3>
+            <p>
+              Supports Anthropic Messages, OpenAI Chat Completions, OpenAI Responses, and Gemini endpoints across cloud, OAuth, and local Ollama / LM Studio / llama.cpp models.
+            </p>
+          </article>
+
+          <article class="glass-3d">
+            <span class="card-index mono">03 · Harnesses</span>
+            <h3>12 Coding Tools Out of the Box</h3>
+            <p>
+              Launch with <code>fcc-claude</code>, <code>fcc-codex</code>, <code>fcc-opencode</code>, <code>fcc-cline</code>, <code>fcc-aider</code>, VS Code Chat, JetBrains ACP, or Discord &amp; Telegram bots.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install" class="section container">
+        <div class="section-head">
+          <h2>How to Install</h2>
+          <p>
+            Install directly from this repository using <code>uv</code> (automatically installs Python 3.14), configure your API keys, and launch Claude Code in under a minute.
+          </p>
+        </div>
+
+        <div class="install-shell">
+          <div class="install-header">
+            <div class="bubble-track" data-bubble-group="install" role="tablist" aria-label="Installation method">
+              <div class="lg-bubble" aria-hidden="true"></div>
+              <button class="track-item active" type="button" role="tab" aria-selected="true" data-install="tool">Global Tool Install</button>
+              <button class="track-item" type="button" role="tab" aria-selected="false" data-install="source">Clone &amp; Run Locally</button>
+              <button class="track-item" type="button" role="tab" aria-selected="false" data-install="manage">Update &amp; Uninstall</button>
+            </div>
+            <span class="mono" style="font-size: 12px; color: var(--ink-muted);">Requires: uv</span>
+          </div>
+
+          <div id="install-panel-tool" class="install-steps">
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">1</span>Install uv package manager (if needed)</h3>
+              </div>
+              <p class="step-desc">Choose the command for your operating system:</p>
+              <div class="code-box">
+                <pre><code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+                <button class="copy-btn" type="button" data-copy='powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"'>Copy</button>
+              </div>
+              <div class="code-box">
+                <pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+                <button class="copy-btn" type="button" data-copy="curl -LsSf https://astral.sh/uv/install.sh | sh">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">2</span>Install Free Claude Code from GitHub</h3>
+              </div>
+              <p class="step-desc">Installs <code>fcc-server</code>, <code>fcc-claude</code>, and all CLI launchers globally on your PATH:</p>
+              <div class="code-box">
+                <pre><code>uv tool install git+https://github.com/amangovindrao/free-claude.git</code></pre>
+                <button class="copy-btn" type="button" data-copy="uv tool install git+https://github.com/amangovindrao/free-claude.git">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">3</span>Start the server &amp; add NVIDIA NIM keys</h3>
+              </div>
+              <p class="step-desc">Opens the Admin UI at <code>http://127.0.0.1:8082/admin</code>. Add one or more keys under <strong>Providers → NVIDIA NIM → Add key</strong> and click <strong>Save</strong>.</p>
+              <div class="code-box">
+                <pre><code>fcc-server</code></pre>
+                <button class="copy-btn" type="button" data-copy="fcc-server">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">4</span>Launch Claude Code (or your preferred agent)</h3>
+              </div>
+              <p class="step-desc">Keep <code>fcc-server</code> running and start coding in any project folder:</p>
+              <div class="code-box">
+                <pre><code>fcc-claude</code></pre>
+                <button class="copy-btn" type="button" data-copy="fcc-claude">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="install-panel-source" class="install-steps" hidden>
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">1</span>Clone repository &amp; enter directory</h3>
+              </div>
+              <div class="code-box">
+                <pre><code>git clone https://github.com/amangovindrao/free-claude.git &amp;&amp; cd free-claude</code></pre>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/amangovindrao/free-claude.git && cd free-claude">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">2</span>Start the local server with uv</h3>
+              </div>
+              <div class="code-box">
+                <pre><code>uv run fcc-server</code></pre>
+                <button class="copy-btn" type="button" data-copy="uv run fcc-server">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">3</span>Launch Claude Code in another terminal</h3>
+              </div>
+              <div class="code-box">
+                <pre><code>uv run fcc-claude</code></pre>
+                <button class="copy-btn" type="button" data-copy="uv run fcc-claude">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="install-panel-manage" class="install-steps" hidden>
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">↑</span>Update to the latest GitHub commit</h3>
+              </div>
+              <p class="step-desc">Stop running <code>fcc-server</code> processes first, then run:</p>
+              <div class="code-box">
+                <pre><code>uv tool install --reinstall git+https://github.com/amangovindrao/free-claude.git</code></pre>
+                <button class="copy-btn" type="button" data-copy="uv tool install --reinstall git+https://github.com/amangovindrao/free-claude.git">Copy</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-top">
+                <h3 class="step-title"><span class="step-num mono">×</span>Uninstall Free Claude Code</h3>
+              </div>
+              <p class="step-desc">Removes all installed commands cleanly while leaving uv and Python intact:</p>
+              <div class="code-box">
+                <pre><code>uv tool uninstall free-claude-code</code></pre>
+                <button class="copy-btn" type="button" data-copy="uv tool uninstall free-claude-code">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-chips" aria-label="Included CLI launchers">
+            <span class="cmd-chip mono">fcc-server</span>
+            <span class="cmd-chip mono">fcc-claude</span>
+            <span class="cmd-chip mono">fcc-codex</span>
+            <span class="cmd-chip mono">fcc-opencode</span>
+            <span class="cmd-chip mono">fcc-cline</span>
+            <span class="cmd-chip mono">fcc-hermes</span>
+            <span class="cmd-chip mono">fcc-aider</span>
+            <span class="cmd-chip mono">fcc-agy</span>
+            <span class="cmd-chip mono">fcc-doctor</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="thanks" class="site-footer container">
+      <section class="glass-3d thanks-card" aria-labelledby="thanksHeading">
+        <div class="thanks-copy">
+          <span class="thanks-label">Special Thanks</span>
+          <h2 id="thanksHeading">
+            Grateful to
+            <a href="https://github.com/Alishahryar1" target="_blank" rel="noopener noreferrer">@Alishahryar1</a>
+          </h2>
+          <p>
+            Special thanks to <strong>Ali Khokhar (Alishahryar1)</strong> for creating the original
+            <a href="https://github.com/Alishahryar1/free-claude-code" target="_blank" rel="noopener noreferrer">Alishahryar1/free-claude-code</a>
+            project — the multi-provider gateway, coding agent launchers, admission architecture, and Admin framework that power this repository.
+          </p>
+        </div>
+
+        <div class="thanks-actions">
+          <a
+            class="pill-secondary"
+            href="https://github.com/Alishahryar1/free-claude-code"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Original Repo ↗
+          </a>
+          <a
+            class="lg-cta"
+            href="https://github.com/amangovindrao/free-claude"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ★ Star This Repo
+          </a>
+        </div>
+      </section>
+
+      <div class="footer-meta">
+        <span>Licensed under GNU AGPL-3.0-only · Independent open-source project</span>
+        <span class="mono">github.com/amangovindrao/free-claude</span>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const themeToggle = document.getElementById("themeToggle");
+        const previewImage = document.getElementById("previewImage");
+        const openAdminLink = document.getElementById("openAdminLink");
+
+        if (window.location.protocol === "file:" || window.location.hostname.endsWith("github.io")) {
+          if (openAdminLink) openAdminLink.hidden = true;
+        }
+
+        const previewSources = {
+          dark: {
+            src: "./assets/admin-page.png",
+            alt: "Free Claude Code Admin UI in Claude Warm Obsidian Dark Mode",
+          },
+          light: {
+            src: "./assets/admin-page-light.png",
+            alt: "Free Claude Code Admin UI in Claude Warm Parchment Light Mode",
+          },
+          nvidia: {
+            src: "./assets/nvidia-key-failover.png",
+            alt: "NVIDIA NIM automatic multi-key failover configuration dialog",
+          },
+        };
+
+        function positionBubble(track, { immediate = false } = {}) {
+          const bubble = track?.querySelector(".lg-bubble");
+          const active = track?.querySelector(".track-item.active");
+          if (!bubble || !active) return;
+          if (immediate) bubble.style.transition = "none";
+          bubble.style.width = `${active.offsetWidth}px`;
+          bubble.style.height = `${active.offsetHeight}px`;
+          bubble.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+          bubble.style.opacity = "1";
+          if (immediate) {
+            void bubble.offsetWidth;
+            bubble.style.transition = "";
+          }
+        }
+
+        const bubbleTracks = [...document.querySelectorAll(".bubble-track")];
+        const positionAll = (immediate = false) =>
+          bubbleTracks.forEach((track) => positionBubble(track, { immediate }));
+
+        window.addEventListener("load", () => positionAll(true));
+        window.addEventListener("resize", () => positionAll(true));
+        requestAnimationFrame(() => positionAll(true));
+
+        function setPreview(mode) {
+          const entry = previewSources[mode] || previewSources.dark;
+          if (previewImage) {
+            previewImage.src = entry.src;
+            previewImage.alt = entry.alt;
+          }
+          const track = document.querySelector('[data-bubble-group="preview"]');
+          if (!track) return;
+          track.querySelectorAll(".track-item").forEach((btn) => {
+            const on = btn.dataset.preview === mode;
+            btn.classList.toggle("active", on);
+            btn.setAttribute("aria-selected", String(on));
+          });
+          positionBubble(track);
+        }
+
+        function applyTheme(theme) {
+          const next = theme === "light" ? "light" : "dark";
+          root.dataset.theme = next;
+          if (themeToggle) {
+            const label = next === "light" ? "Switch to dark theme" : "Switch to light theme";
+            themeToggle.setAttribute("aria-label", label);
+            themeToggle.title = label;
+          }
+          const activePreview = document.querySelector('[data-bubble-group="preview"] .track-item.active')?.dataset.preview;
+          if (activePreview === "dark" || activePreview === "light") {
+            setPreview(next);
+          }
+        }
+
+        let initialTheme = "dark";
+        try {
+          initialTheme = window.localStorage.getItem("fcc-admin-theme") || "dark";
+        } catch {
+          initialTheme = "dark";
+        }
+        applyTheme(initialTheme);
+
+        themeToggle?.addEventListener("click", () => {
+          const next = root.dataset.theme === "light" ? "dark" : "light";
+          applyTheme(next);
+          try {
+            window.localStorage.setItem("fcc-admin-theme", next);
+          } catch {
+            // Ignore storage restrictions.
+          }
+        });
+
+        document.querySelectorAll('[data-bubble-group="nav"] .track-item').forEach((link) => {
+          link.addEventListener("click", () => {
+            const track = link.closest(".bubble-track");
+            track.querySelectorAll(".track-item").forEach((item) => item.classList.toggle("active", item === link));
+            positionBubble(track);
+          });
+        });
+
+        document.querySelectorAll('[data-bubble-group="preview"] .track-item').forEach((btn) => {
+          btn.addEventListener("click", () => setPreview(btn.dataset.preview));
+        });
+
+        document.querySelectorAll('[data-bubble-group="install"] .track-item').forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.install;
+            const track = btn.closest(".bubble-track");
+            track.querySelectorAll(".track-item").forEach((item) => {
+              const on = item === btn;
+              item.classList.toggle("active", on);
+              item.setAttribute("aria-selected", String(on));
+            });
+            ["tool", "source", "manage"].forEach((id) => {
+              const panel = document.getElementById(`install-panel-${id}`);
+              if (panel) panel.hidden = id !== target;
+            });
+            positionBubble(track);
+          });
+        });
+
+        document.querySelectorAll(".copy-btn").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const text = button.dataset.copy || "";
+            try {
+              await navigator.clipboard.writeText(text);
+              button.textContent = "Copied";
+              button.classList.add("copied");
+              setTimeout(() => {
+                button.textContent = "Copy";
+                button.classList.remove("copied");
+              }, 1600);
+            } catch {
+              button.textContent = "Failed";
+              setTimeout(() => {
+                button.textContent = "Copy";
+              }, 1600);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

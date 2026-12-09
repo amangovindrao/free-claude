@@ -65,6 +65,17 @@ _ADMIN_ASSET_FILENAMES = frozenset(
         ),
     }
 )
+_WELCOME_ASSET_FILENAMES = frozenset(
+    {
+        "admin-page.png",
+        "admin-page-light.png",
+        "nvidia-key-failover.png",
+        "app-icon.svg",
+        "free-claude-code-wordmark-dark.svg",
+        "free-claude-code-wordmark-light.svg",
+    }
+)
+_LANDING_ASSETS_DIR = PACKAGE_ASSETS_DIR / "landing"
 _LOCAL_PROVIDER_CHECK_FAILURE_MESSAGE = (
     "Could not connect. Verify the URL and that the local provider is running."
 )
@@ -110,6 +121,25 @@ def admin_page_response() -> HTMLResponse:
 def admin_page(request: Request):
     require_loopback_admin(request)
     return admin_page_response()
+
+
+@router.get("/welcome", include_in_schema=False)
+@router.get("/admin/welcome", include_in_schema=False)
+def admin_welcome_page(request: Request):
+    require_loopback_admin(request)
+    template = _asset_path("welcome.html").read_text(encoding="utf-8")
+    return HTMLResponse(template.replace("__ASSET_ROOT__", "/welcome/assets"))
+
+
+@router.get("/welcome/assets/{filename}", include_in_schema=False)
+async def admin_welcome_asset(filename: str, request: Request):
+    require_loopback_admin(request)
+    if filename not in _WELCOME_ASSET_FILENAMES:
+        raise HTTPException(status_code=404, detail="Landing asset not found")
+    path = _LANDING_ASSETS_DIR / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Landing asset not found")
+    return FileResponse(path, media_type=_ADMIN_ASSET_MEDIA_TYPES[path.suffix])
 
 
 @router.get("/admin/assets/{version}/{filename:path}", include_in_schema=False)

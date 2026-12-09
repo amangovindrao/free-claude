@@ -2727,3 +2727,26 @@ def test_admin_page_renders_github_star_button() -> None:
     assert 'target="_blank"' in response.text
     assert 'rel="noopener noreferrer"' in response.text
     assert "Star on GitHub" in response.text
+
+
+def test_welcome_landing_page_and_assets_render_cleanly() -> None:
+    app = create_test_app()
+    client = _local_client(app)
+    for route in ("/welcome", "/admin/welcome"):
+        response = client.get(route)
+        assert response.status_code == 200
+        assert 'id="heroStarButton"' in response.text
+        assert 'href="https://github.com/amangovindrao/free-claude"' in response.text
+        assert (
+            "uv tool install git+https://github.com/amangovindrao/free-claude.git"
+            in response.text
+        )
+        assert "Alishahryar1" in response.text
+        assert 'src="/welcome/assets/admin-page.png"' in response.text
+
+    asset = client.get("/welcome/assets/admin-page.png")
+    assert asset.status_code == 200
+    assert asset.headers["content-type"].startswith("image/png")
+
+    missing = client.get("/welcome/assets/secret.txt")
+    assert missing.status_code == 404
