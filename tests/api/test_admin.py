@@ -2738,15 +2738,18 @@ def test_welcome_landing_page_and_assets_render_cleanly() -> None:
         assert 'id="heroStarButton"' in response.text
         assert 'href="https://github.com/amangovindrao/free-claude"' in response.text
         assert (
-            "uv tool install git+https://github.com/amangovindrao/free-claude.git"
+            "uv tool install --force git+https://github.com/amangovindrao/free-claude.git"
             in response.text
         )
         assert "Alishahryar1" in response.text
         assert 'src="/welcome/assets/admin-page.png"' in response.text
+        assert 'src="/welcome/assets/step-nvidia-card.png"' in response.text
+        assert 'src="/welcome/assets/step-model-config.png"' in response.text
 
-    asset = client.get("/welcome/assets/admin-page.png")
-    assert asset.status_code == 200
-    assert asset.headers["content-type"].startswith("image/png")
+    for filename in ("admin-page.png", "step-nvidia-card.png", "step-model-config.png"):
+        asset = client.get(f"/welcome/assets/{filename}")
+        assert asset.status_code == 200
+        assert asset.headers["content-type"].startswith("image/png")
 
     missing = client.get("/welcome/assets/secret.txt")
     assert missing.status_code == 404

@@ -70,6 +70,8 @@ _WELCOME_ASSET_FILENAMES = frozenset(
         "admin-page.png",
         "admin-page-light.png",
         "nvidia-key-failover.png",
+        "step-nvidia-card.png",
+        "step-model-config.png",
         "app-icon.svg",
         "free-claude-code-wordmark-dark.svg",
         "free-claude-code-wordmark-light.svg",

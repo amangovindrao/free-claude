@@ -96,79 +96,91 @@ Free-tier availability and limits are controlled by each provider and may change
 
 <a id="install"></a>
 
-### 1. Install From This Repository (`amangovindrao/free-claude`)
+> [!IMPORTANT]
+> **Which UI & version gets installed?**
+> - `irm https://astral.sh/uv/install.ps1 | iex` **only installs `uv`**, not Free Claude Code.
+> - Upstream `Alishahryar1/free-claude-code` scripts (`install.ps1` / `install.sh`) install the upstream PyPI package with Alishahryar1's original UI.
+> - To get **this Claude Liquid-Glass UI & NVIDIA NIM multi-key failover**, always install from **`git+https://github.com/amangovindrao/free-claude.git`**.
 
-Install [uv](https://docs.astral.sh/uv/) if you do not have it yet — `uv` automatically manages Python 3.14 and dependencies:
+### 1. Install `uv`, Coding Agent CLI, and This Edition
 
-- **Windows PowerShell:**
-  ```powershell
-  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
-- **macOS / Linux:**
-  ```bash
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
+#### Step A — Install `uv` and Claude Code CLI (if not already installed)
 
-Then choose either **Global Tool Install** or **Local Source Checkout**:
+Windows PowerShell:
 
-#### Option A — Global Tool Install (Recommended)
-
-Install `fcc-server`, `fcc-claude`, `fcc-codex`, and all launchers directly onto your `PATH` from this GitHub repository:
-
-```bash
-uv tool install git+https://github.com/amangovindrao/free-claude.git
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://claude.ai/install.ps1 | iex"
 ```
 
-With optional local Whisper voice-note transcription support:
+macOS / Linux:
 
 ```bash
-uv tool install "free-claude-code[voice_local] @ git+https://github.com/amangovindrao/free-claude.git"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://claude.ai/install.sh | sh
 ```
 
-#### Option B — Clone & Run Locally
+*(Already ran Alishahryar1's interactive installer for coding agents + RTK/Headroom? Skip Step A and go straight to Step B to switch to this Liquid-Glass edition cleanly.)*
+
+#### Step B — Install This Repository (`amangovindrao/free-claude`)
 
 ```bash
-git clone https://github.com/amangovindrao/free-claude.git
-cd free-claude
-uv run fcc-server
+uv tool install --force git+https://github.com/amangovindrao/free-claude.git
 ```
 
-Then in a new terminal inside the same directory:
+Or install with local Whisper voice-note transcription:
 
 ```bash
-uv run fcc-claude
+uv tool install --force "free-claude-code[voice_local] @ git+https://github.com/amangovindrao/free-claude.git"
 ```
 
-*(Note: The upstream `scripts/install.ps1` and `scripts/install.sh` helpers pull the unmodified upstream PyPI package. Use Option A or Option B above to install this Liquid-Glass UI & NVIDIA multi-key edition.)*
+*(Prefer running from a local git checkout? Run `git clone https://github.com/amangovindrao/free-claude.git && cd free-claude && uv run fcc-server`.)*
 
 ---
 
 ### 2. Start FCC
 
-Run the local proxy and Admin UI server:
+#### Windows / macOS
+
+Open **Free Claude Code** (`fcc-desktop`), or run `fcc-server` in your terminal.
+
+#### Linux / Terminal
 
 ```bash
 fcc-server
 ```
 
-FCC opens the Admin UI (`http://127.0.0.1:8082/admin`) automatically after startup. Keep this terminal running while using your coding agents (on Windows/macOS, you can also start the desktop tray launcher via `fcc-desktop`).
+FCC opens **your Claude Liquid-Glass Admin UI** at `http://127.0.0.1:8082/admin` (plus the interactive setup landing guide at `http://127.0.0.1:8082/welcome`). When using `fcc-server`, keep its terminal open.
 
 ---
 
 <a id="nvidia-nim-provider"></a>
 <a id="nvidia-nim-multi-key"></a>
 
-### 3. Configure NVIDIA NIM (With Automatic Multi-Key Failover)
+### 3. Configure NVIDIA NIM (Step-by-Step With Graphics)
 
-1. Create one or more API keys at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys).
-2. Open **Admin UI** (`http://127.0.0.1:8082/admin`).
-3. Click **Configure** on **NVIDIA NIM** under **Providers → Cloud providers**.
-4. Click **Add key** for each NVIDIA NIM API key you want in your rotation pool, drag handles to prioritize key order, and click **Save**.
-5. In **Model Config**, leave `MODEL` on the default `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b` (or pick another NVIDIA NIM model), then click **Apply**.
+1. **Create API Key(s):** Sign in at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) and click **Generate API Key** (`nvapi-...`). Create **2 or more keys** if you want automatic failover when one key hits its limit.
+2. **Open NVIDIA NIM in Providers:** Open `http://127.0.0.1:8082/admin`, scroll to **Providers → Cloud providers → NVIDIA NIM**, and click **Configure**.
+
+<div align="center">
+  <img src="assets/step-nvidia-card.png" alt="Step 2: Click Configure on the NVIDIA NIM provider card" width="700">
+</div>
+
+3. **Add Your API Key(s) & Save:** Click **Add key** for each NVIDIA NIM key (`Key 1`, `Key 2`, ...), paste your keys, reorder with drag handles if desired, and click **Save**.
+
+<div align="center">
+  <img src="assets/nvidia-key-failover.png" alt="Step 3: Enter numbered NVIDIA NIM API keys and click Save" width="700">
+</div>
+
+4. **Select Model & Click Apply:** Open **Model Config**, leave `MODEL` on the default `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b` (or pick any discovered model from the dropdown), and click **Apply**.
+
+<div align="center">
+  <img src="assets/step-model-config.png" alt="Step 4: Choose your NVIDIA NIM model under Model Config and click Apply" width="700">
+</div>
 
 > **How Automatic NVIDIA Key Switching Works:**
 > - **Sticky Active Key:** Requests stay pinned to the current healthy key (`Key 1` first).
-> - **Instant Failover on Limits:** If `Key 1` hits `429` rate limits, `402` quota exhaustion, or auth errors, FCC places only `Key 1` on cooldown (honoring `Retry-After`) and switches immediately to `Key 2` (then `Key 3`, etc.) without retrying the throttled key or failing your prompt.
+> - **Instant Failover on Limits:** If `Key 1` hits `429` rate limits, `402` quota exhaustion, or auth errors, FCC puts only `Key 1` on cooldown (honoring `Retry-After`) and switches immediately to `Key 2` (then `Key 3`, etc.) without failing your prompt.
 > - **Isolated Per-Key Capacity:** Each NVIDIA NIM key tracks its own concurrency/rate limiter capacity, plus automatic key failover for model discovery (`/models`) and NIM voice transcription. Other providers remain untouched.
 
 To protect the local proxy with a bearer token, enable **Require API Authentication** under **Providers → Runtime** in Admin.
