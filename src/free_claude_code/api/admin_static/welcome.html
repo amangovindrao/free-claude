@@ -794,16 +794,45 @@
       }
 
       .callout-box {
-        display: grid;
-        gap: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        flex: 1;
         padding: 18px;
         border-radius: 14px;
-        border: 1px dashed var(--accent-border);
-        background: rgba(217, 119, 87, 0.08);
-        margin-top: auto;
+        border: 1px solid var(--accent-border);
+        background: var(--code-bg);
       }
 
-      .callout-box a {
+      .callout-mock-rows {
+        display: grid;
+        gap: 8px;
+      }
+
+      .callout-mock-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(255, 255, 255, 0.04);
+        color: #c7c1b8;
+        font-size: 12px;
+      }
+
+      .callout-badge-ok {
+        padding: 2px 8px;
+        border-radius: 9999px;
+        background: rgba(74, 222, 128, 0.14);
+        color: #4ade80;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .callout-box .pill-secondary {
         align-self: flex-start;
       }
 
@@ -1083,7 +1112,7 @@
 
         <div class="install-shell">
           <div class="notice-banner">
-            <strong>Important:</strong> Running <code>irm https://astral.sh/uv/install.ps1 | iex</code> only installs the <code>uv</code> tool, and running upstream <code>Alishahryar1/free-claude-code</code> scripts installs the PyPI release with the original UI. To get <strong>this Claude Liquid-Glass UI</strong> and <strong>NVIDIA multi-key failover</strong>, always run Step 3 below (<code>uv tool install --force git+https://github.com/amangovindrao/free-claude.git</code>).
+            <strong>Important:</strong> Running <code>irm https://astral.sh/uv/install.ps1 | iex</code> only installs the <code>uv</code> tool, and running upstream <code>Alishahryar1/free-claude-code</code> scripts installs the PyPI release with the original UI. To get <strong>this Claude Liquid-Glass UI</strong> and <strong>NVIDIA multi-key failover</strong>, always run Step 2 below (<code>uv tool install --force git+https://github.com/amangovindrao/free-claude.git</code>).
           </div>
 
           <div class="install-header">
@@ -1238,11 +1267,23 @@
               Visit NVIDIA Build, sign in, and generate one or more keys (<code>nvapi-...</code>). Generating 2 or more keys enables automatic failover when Key 1 reaches rate or quota limits.
             </p>
             <div class="callout-box">
-              <span class="mono" style="font-size: 12px; color: var(--ink);">build.nvidia.com/settings/api-keys</span>
-              <p>Click <strong>Generate API Key</strong>, copy each generated key safely, then return to the Admin UI.</p>
+              <div>
+                <span class="mono" style="font-size: 12px; color: #faf7f2;">build.nvidia.com/settings/api-keys</span>
+                <p style="margin-top: 4px; color: #a39d94;">Click <strong>Generate API Key</strong>, copy each generated key safely, then paste them into Free Claude Code.</p>
+              </div>
+              <div class="callout-mock-rows" aria-hidden="true">
+                <div class="callout-mock-row mono">
+                  <span>Key 1 · nvapi-••••-7a3f</span>
+                  <span class="callout-badge-ok">Primary</span>
+                </div>
+                <div class="callout-mock-row mono">
+                  <span>Key 2 · nvapi-••••-9c12</span>
+                  <span class="callout-badge-ok">Auto-Failover</span>
+                </div>
+              </div>
               <a
-                class="pill-secondary"
-                style="min-height: 36px; padding: 0 14px; font-size: 13px;"
+                class="lg-cta"
+                style="min-height: 36px; padding: 0 16px; font-size: 13px;"
                 href="https://build.nvidia.com/settings/api-keys"
                 target="_blank"
                 rel="noopener noreferrer"
