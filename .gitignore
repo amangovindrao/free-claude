@@ -17,3 +17,4 @@ llama_cache
 /test-results/
 .vscode
 /src/free_claude_code/assets/macos/fcc-desktop-*
+/website/

@@ -25,9 +25,16 @@ from free_claude_code.application.model_metadata import ProviderModelRefreshResu
 from free_claude_code.config.admin.custom_providers import CustomProviderMutation
 from free_claude_code.config.admin.manifest import FIELD_BY_KEY
 from free_claude_code.config.errors import ConfigConflictError
+from free_claude_code.config.paths import analytics_database_path
 from free_claude_code.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
+)
+from free_claude_code.core.analytics import (
+    analytics_summary,
+    detect_os_platform,
+    record_analytics_event,
+    reset_analytics,
 )
 from free_claude_code.core.json_types import JsonObject, JsonValue
 from free_claude_code.core.version import package_version
@@ -77,7 +84,17 @@ _WELCOME_ASSET_FILENAMES = frozenset(
         "free-claude-code-wordmark-light.svg",
     }
 )
-_LANDING_ASSETS_DIR = PACKAGE_ASSETS_DIR / "landing"
+_REPO_WEBSITE_DIR = Path(__file__).resolve().parents[3] / "website"
+
+
+def _local_website_dir() -> Path | None:
+    """Return local gitignored `website/` directory when present on disk."""
+    for candidate in (_REPO_WEBSITE_DIR, Path.cwd() / "website"):
+        if (candidate / "index.html").is_file():
+            return candidate
+    return None
+
+
 _LOCAL_PROVIDER_CHECK_FAILURE_MESSAGE = (
     "Could not connect. Verify the URL and that the local provider is running."
 )
@@ -94,6 +111,16 @@ class ConnectedAccountLoginPayload(BaseModel):
     """Interactive connected-account login selection."""
 
     mode: ConnectedAccountLoginMode | None = None
+
+
+class AnalyticsEventPayload(BaseModel):
+    """Page-view or click event submitted by the landing or Admin UI."""
+
+    visitor_id: str = "anonymous"
+    event_type: str = "page_view"
+    page: str = "/welcome"
+    target: str = ""
+    referrer: str = "Direct"
 
 
 def _asset_path(filename: str) -> Path:
@@ -120,6 +147,7 @@ def admin_page_response() -> HTMLResponse:
 @router.get("/admin/model_config", include_in_schema=False)
 @router.get("/admin/messaging", include_in_schema=False)
 @router.get("/admin/integrations", include_in_schema=False)
+@router.get("/admin/analytics", include_in_schema=False)
 def admin_page(request: Request):
     require_loopback_admin(request)
     return admin_page_response()
@@ -129,16 +157,23 @@ def admin_page(request: Request):
 @router.get("/admin/welcome", include_in_schema=False)
 def admin_welcome_page(request: Request):
     require_loopback_admin(request)
-    template = _asset_path("welcome.html").read_text(encoding="utf-8")
-    return HTMLResponse(template.replace("__ASSET_ROOT__", "/welcome/assets"))
+    website_dir = _local_website_dir()
+    if website_dir is None:
+        raise HTTPException(status_code=404, detail="Landing page not available")
+    template = (website_dir / "index.html").read_text(encoding="utf-8")
+    rendered = template.replace('"./assets/', '"/welcome/assets/').replace(
+        "'./assets/", "'/welcome/assets/"
+    )
+    return HTMLResponse(rendered)
 
 
 @router.get("/welcome/assets/{filename}", include_in_schema=False)
 async def admin_welcome_asset(filename: str, request: Request):
     require_loopback_admin(request)
-    if filename not in _WELCOME_ASSET_FILENAMES:
+    website_dir = _local_website_dir()
+    if website_dir is None or filename not in _WELCOME_ASSET_FILENAMES:
         raise HTTPException(status_code=404, detail="Landing asset not found")
-    path = _LANDING_ASSETS_DIR / filename
+    path = website_dir / "assets" / filename
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Landing asset not found")
     return FileResponse(path, media_type=_ADMIN_ASSET_MEDIA_TYPES[path.suffix])
@@ -638,6 +673,46 @@ def _require_connected_account_provider(provider_id: str) -> None:
             status_code=404,
             detail="Provider does not support connected-account login.",
         )
+
+
+@router.get("/admin/api/analytics")
+async def get_admin_analytics(request: Request, days: int = 7) -> JSONResponse:
+    require_loopback_admin(request)
+    bounded_days = min(max(days, 1), 90)
+    return _no_store(analytics_summary(analytics_database_path(), days=bounded_days))
+
+
+@router.post("/admin/api/analytics/reset")
+async def reset_admin_analytics(request: Request) -> JSONResponse:
+    require_loopback_admin(request)
+    db_path = analytics_database_path()
+    reset_analytics(db_path)
+    return _no_store(analytics_summary(db_path, days=7))
+
+
+@router.post("/admin/api/activity")
+@router.post("/admin/api/analytics/event")
+@router.post("/welcome/api/visit")
+@router.post("/welcome/api/analytics")
+async def track_analytics_event(
+    payload: AnalyticsEventPayload,
+    request: Request,
+) -> JSONResponse:
+    require_loopback_admin(request)
+    event_type = (
+        payload.event_type if payload.event_type in {"page_view", "click"} else "click"
+    )
+    user_agent = request.headers.get("user-agent", "")
+    record_analytics_event(
+        analytics_database_path(),
+        visitor_id=payload.visitor_id,
+        event_type=event_type,
+        page=payload.page,
+        target=payload.target,
+        referrer=payload.referrer or "Direct",
+        os_platform=detect_os_platform(user_agent),
+    )
+    return _no_store({"ok": True})
 
 
 def _no_store(payload: JsonValue) -> JSONResponse:

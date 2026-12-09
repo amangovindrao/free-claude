@@ -62,6 +62,13 @@ const VIEW_GROUPS = [
     sections: [],
     containerId: "codeRoot",
   },
+  {
+    id: "analytics",
+    label: "Analytics",
+    title: "Analytics",
+    sections: [],
+    containerId: "view-analytics",
+  },
 ];
 
 function viewFromLocation() {
@@ -251,6 +258,8 @@ const NAV_ICONS = {
     '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5"/><path d="M7 7h10v3a5 5 0 0 1-10 0z"/><path d="M12 15v7"/></svg>',
   code:
     '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+  analytics:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
 };
 
 function positionNavBubble({ immediate = false } = {}) {
@@ -319,7 +328,8 @@ function setActiveView(viewId, { scroll = false } = {}) {
   document.querySelector(".app-shell").classList.toggle("session-active", sessionActive);
   document.querySelector(".main").classList.toggle("session-main", sessionActive);
   document.querySelector(".topbar").hidden = sessionActive;
-  document.querySelector(".action-bar").hidden = sessionActive || activeView.id === "integrations";
+  document.querySelector(".action-bar").hidden =
+    sessionActive || activeView.id === "integrations" || activeView.id === "analytics";
 
   document.querySelectorAll(".nav-link").forEach((link) => {
     const selected = link.dataset.view === activeView.id;
@@ -352,9 +362,13 @@ function setActiveView(viewId, { scroll = false } = {}) {
     refreshClaudeDesktopIntegration();
     refreshDshDesktopIntegration();
   }
+  if (activeView.id === "analytics") {
+    void refreshAnalytics();
+  }
 }
 
 function navigateToView(viewId) {
+  trackAdminEvent("click", `nav:${viewId}`);
   const target = viewId === "providers" ? "/admin" : `/admin/${viewId}`;
   if (window.location.pathname + window.location.search !== target) {
     window.history.pushState({}, "", target);
@@ -2690,8 +2704,277 @@ new ResizeObserver(() => {
   positionNavBubble({ immediate: true });
 }).observe(byId("sectionNav"));
 
+function adminVisitorId() {
+  try {
+    let id = window.localStorage.getItem("fcc-visitor-id");
+    if (!id) {
+      id = `adm-${Math.random().toString(36).slice(2, 10)}`;
+      window.localStorage.setItem("fcc-visitor-id", id);
+    }
+    return id;
+  } catch {
+    return "adm-local";
+  }
+}
+
+function trackAdminEvent(eventType, target = "") {
+  try {
+    const payload = JSON.stringify({
+      visitor_id: adminVisitorId(),
+      event_type: eventType,
+      page: window.location.pathname || "/admin",
+      target,
+      referrer: document.referrer ? new URL(document.referrer).hostname || "Direct" : "Direct",
+    });
+    void fetch("/admin/api/activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Analytics must never interrupt UI interaction.
+  }
+}
+
+function analyticsListPanel(title, rows, labelKey, countKey, emptyText) {
+  const panel = document.createElement("section");
+  panel.className = "analytics-panel";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  panel.appendChild(heading);
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "analytics-empty";
+    empty.textContent = emptyText;
+    panel.appendChild(empty);
+    return panel;
+  }
+  const maxVal = Math.max(1, ...rows.map((r) => Number(r[countKey] || 0)));
+  const list = document.createElement("div");
+  list.className = "analytics-list";
+  rows.forEach((row) => {
+    const item = document.createElement("div");
+    item.className = "analytics-row";
+    const head = document.createElement("div");
+    head.className = "analytics-row-head";
+    const label = document.createElement("span");
+    label.className = "analytics-row-label";
+    label.textContent = String(row[labelKey] || "Direct");
+    const count = document.createElement("span");
+    count.className = "analytics-row-count";
+    count.textContent = String(row[countKey] || 0);
+    head.append(label, count);
+    const bar = document.createElement("div");
+    bar.className = "analytics-progress";
+    const fill = document.createElement("div");
+    fill.className = "analytics-progress-fill";
+    fill.style.width = `${Math.max(4, Math.round((Number(row[countKey] || 0) / maxVal) * 100))}%`;
+    bar.appendChild(fill);
+    item.append(head, bar);
+    list.appendChild(item);
+  });
+  panel.appendChild(list);
+  return panel;
+}
+
+function renderAnalyticsDashboard(data) {
+  const root = byId("analyticsRoot");
+  if (!root) return;
+  root.replaceChildren();
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "analytics-toolbar";
+  const meta = document.createElement("div");
+  meta.className = "analytics-toolbar-meta";
+  const metaTitle = document.createElement("strong");
+  metaTitle.textContent = "Local Visitor, Click & API Traffic Analytics";
+  const metaPath = document.createElement("span");
+  metaPath.textContent = `Stored locally in ${data.db_path || "analytics.db"} · Tracks Admin clicks, API proxy traffic (/v1/*), and local website/ visits`;
+  meta.append(metaTitle, metaPath);
+
+  const actions = document.createElement("div");
+  actions.className = "analytics-toolbar-actions";
+  const refreshBtn = document.createElement("button");
+  refreshBtn.type = "button";
+  refreshBtn.className = "secondary-button";
+  refreshBtn.textContent = "Refresh";
+  refreshBtn.addEventListener("click", () => void refreshAnalytics());
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.className = "danger-button";
+  resetBtn.textContent = "Reset analytics";
+  resetBtn.addEventListener("click", async () => {
+    resetBtn.disabled = true;
+    try {
+      const updated = await api("/admin/api/analytics/reset", { method: "POST" });
+      renderAnalyticsDashboard(updated);
+    } finally {
+      resetBtn.disabled = false;
+    }
+  });
+  actions.append(refreshBtn, resetBtn);
+  toolbar.append(meta, actions);
+  root.appendChild(toolbar);
+
+  const totals = data.totals || {};
+  const kpiGrid = document.createElement("div");
+  kpiGrid.className = "analytics-kpi-grid";
+  [
+    ["Unique Visitors", totals.visitors || 0, `${totals.visitors_today || 0} today`],
+    ["Page Views", totals.page_views || 0, `${totals.views_today || 0} today`],
+    ["Tracked Clicks", totals.clicks || 0, `${totals.clicks_today || 0} today`],
+    ["API Requests", totals.api_requests || 0, `${totals.api_today || 0} today`],
+  ].forEach(([labelText, value, subText]) => {
+    const card = document.createElement("article");
+    card.className = "analytics-kpi-card";
+    const lbl = document.createElement("span");
+    lbl.className = "analytics-kpi-label";
+    lbl.textContent = String(labelText);
+    const val = document.createElement("strong");
+    val.className = "analytics-kpi-value";
+    val.textContent = String(value);
+    const sub = document.createElement("span");
+    sub.className = "analytics-kpi-sub";
+    sub.textContent = String(subText);
+    card.append(lbl, val, sub);
+    kpiGrid.appendChild(card);
+  });
+  root.appendChild(kpiGrid);
+
+  const panels = document.createElement("div");
+  panels.className = "analytics-panels";
+
+  const dailyPanel = document.createElement("section");
+  dailyPanel.className = "analytics-panel wide";
+  const dailyHead = document.createElement("h3");
+  dailyHead.textContent = "7-Day Traffic (Page Views + Clicks vs API Calls)";
+  dailyPanel.appendChild(dailyHead);
+  const daily = data.daily_traffic || [];
+  const maxDay = Math.max(
+    1,
+    ...daily.map((d) => Math.max((d.views || 0) + (d.clicks || 0), d.api_requests || 0)),
+  );
+  const chart = document.createElement("div");
+  chart.className = "analytics-chart";
+  daily.forEach((day) => {
+    const col = document.createElement("div");
+    col.className = "analytics-day-col";
+    const bars = document.createElement("div");
+    bars.className = "analytics-bars";
+    const webBar = document.createElement("div");
+    webBar.className = "analytics-bar";
+    const webCount = (day.views || 0) + (day.clicks || 0);
+    webBar.style.height = `${Math.max(4, Math.round((webCount / maxDay) * 100))}%`;
+    webBar.title = `${day.date}: ${day.views || 0} views, ${day.clicks || 0} clicks`;
+    const apiBar = document.createElement("div");
+    apiBar.className = "analytics-bar secondary";
+    apiBar.style.height = `${Math.max(4, Math.round(((day.api_requests || 0) / maxDay) * 100))}%`;
+    apiBar.title = `${day.date}: ${day.api_requests || 0} API requests`;
+    bars.append(webBar, apiBar);
+    const lbl = document.createElement("span");
+    lbl.className = "analytics-day-label";
+    lbl.textContent = String(day.date || "").slice(5);
+    col.append(bars, lbl);
+    chart.appendChild(col);
+  });
+  dailyPanel.appendChild(chart);
+  panels.appendChild(dailyPanel);
+
+  panels.appendChild(
+    analyticsListPanel(
+      "Most Clicked Buttons & Targets",
+      data.top_clicks || [],
+      "target",
+      "count",
+      "No click events recorded yet. Open /welcome or click buttons to populate live data.",
+    ),
+  );
+  panels.appendChild(
+    analyticsListPanel(
+      "Traffic Sources & Referrers",
+      data.traffic_sources || [],
+      "source",
+      "count",
+      "No page referrals recorded yet.",
+    ),
+  );
+  panels.appendChild(
+    analyticsListPanel(
+      "Top Routes & API Endpoints",
+      data.top_pages || [],
+      "page",
+      "views",
+      "No routes or API calls recorded yet.",
+    ),
+  );
+  panels.appendChild(
+    analyticsListPanel(
+      "Visitor Platforms & OS",
+      data.platforms || [],
+      "platform",
+      "count",
+      "No platform traffic recorded yet.",
+    ),
+  );
+
+  const feedPanel = document.createElement("section");
+  feedPanel.className = "analytics-panel wide";
+  const feedHead = document.createElement("h3");
+  feedHead.textContent = "Recent Visitor & Click Activity";
+  feedPanel.appendChild(feedHead);
+  const recent = data.recent_events || [];
+  if (!recent.length) {
+    const empty = document.createElement("p");
+    empty.className = "analytics-empty";
+    empty.textContent = "No recent events yet.";
+    feedPanel.appendChild(empty);
+  } else {
+    const feed = document.createElement("div");
+    feed.className = "analytics-feed";
+    recent.forEach((evt) => {
+      const row = document.createElement("div");
+      row.className = "analytics-feed-item";
+      const left = document.createElement("div");
+      left.className = "analytics-feed-meta";
+      const kind = document.createElement("strong");
+      kind.textContent = String(evt.event_type || "event");
+      const detail = document.createElement("span");
+      detail.textContent = evt.target ? `${evt.page} -> ${evt.target}` : String(evt.page || "/");
+      left.append(kind, detail);
+      const right = document.createElement("span");
+      right.className = "mono";
+      const when = evt.ts ? new Date(evt.ts * 1000).toLocaleTimeString() : "";
+      right.textContent = `${evt.os_platform || ""} · ${when}`;
+      row.append(left, right);
+      feed.appendChild(row);
+    });
+    feedPanel.appendChild(feed);
+  }
+  panels.appendChild(feedPanel);
+
+  root.appendChild(panels);
+}
+
+async function refreshAnalytics() {
+  const root = byId("analyticsRoot");
+  if (!root) return;
+  try {
+    const data = await api("/admin/api/analytics?days=7");
+    if (state.activeView === "analytics") {
+      renderAnalyticsDashboard(data);
+    }
+  } catch (error) {
+    root.replaceChildren();
+    const err = document.createElement("p");
+    err.className = "message-area error";
+    err.textContent = error.message;
+    root.appendChild(err);
+  }
+}
+
 function applyTheme(theme) {
-  const next = theme === "light" ? "light" : "dark";
+  const next = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   const toggle = byId("themeToggleButton");
   if (toggle) {
@@ -2702,11 +2985,11 @@ function applyTheme(theme) {
 }
 
 (() => {
-  let savedTheme = "dark";
+  let savedTheme = "light";
   try {
-    savedTheme = window.localStorage.getItem("fcc-admin-theme") || "dark";
+    savedTheme = window.localStorage.getItem("fcc-admin-theme") || "light";
   } catch {
-    savedTheme = "dark";
+    savedTheme = "light";
   }
   applyTheme(savedTheme);
   const toggle = byId("themeToggleButton");
@@ -2714,6 +2997,7 @@ function applyTheme(theme) {
     toggle.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
       applyTheme(next);
+      trackAdminEvent("click", `theme:${next}`);
       try {
         window.localStorage.setItem("fcc-admin-theme", next);
       } catch {
@@ -2721,6 +3005,10 @@ function applyTheme(theme) {
       }
     });
   }
+  byId("githubStarButton")?.addEventListener("click", () => {
+    trackAdminEvent("click", "admin:github_star");
+  });
+  trackAdminEvent("page_view");
 })();
 
 load().then(showRestartNotice).catch((error) => {

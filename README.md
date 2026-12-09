@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <em>Independent open-source project. Originally created by <a href="https://github.com/Alishahryar1/free-claude-code">Alishahryar1/free-claude-code</a>. Not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</em>
+  <em>Independent open-source project. Special thanks to <strong>Alishahryar1</strong>. Not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</em>
 </p>
 
 ---
@@ -46,15 +46,15 @@
 
 ## Design System (`Claude Liquid-Glass OS`)
 
-The local Admin UI (`http://127.0.0.1:8082/admin`) uses an obsidian-first, glassmorphic **Claude Liquid-Glass OS** system with a built-in Dark / Light switcher:
+The local Admin UI (`http://127.0.0.1:8082/admin`) uses a Light-first **Claude Liquid-Glass OS** system (Warm Parchment default with one-click Dark Obsidian mode toggle):
 
-| Layer / Token | Dark Mode (Default) | Light Mode | Purpose |
+| Layer / Token | Light Mode (Default) | Dark Mode | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Page Canvas (`--bg-page`)** | `#080808` | `#F6F3EC` | Deep OLED obsidian dark / Warm cream parchment light |
-| **Chrome & Rail (`--rail`)** | `rgba(14, 13, 12, 0.78)` | `rgba(242, 236, 225, 0.82)` | Frosted sticky sidebar (`blur(18px) saturate(140%)`) |
-| **Claude Brand Accent (`--accent`)** | `#D97757` (hover `#E4896A`) | `#D97757` (text `#A54829`) | Primary pill CTAs (`#06100B` ink), active highlights, focus rings |
-| **Liquid Panels (`.provider-strip`, `.settings-section`)** | `rgba(23, 21, 19, 0.58)` | `rgba(255, 255, 255, 0.74)` | `20px` frosted glass containers with inner specular catchlights |
-| **3D Cards (`.provider-card`, `.session-card`)** | `rgba(26, 24, 21, 0.66)` | `rgba(255, 255, 255, 0.82)` | `16px` beveled gradient border + subtle lift & terracotta rim on hover |
+| **Page Canvas (`--bg-page`)** | `#F6F3EC` | `#080808` | Warm cream parchment light / Deep OLED obsidian dark |
+| **Chrome & Rail (`--rail`)** | `rgba(242, 236, 225, 0.82)` | `rgba(14, 13, 12, 0.78)` | Frosted sticky sidebar (`blur(18px) saturate(140%)`) |
+| **Claude Brand Accent (`--accent`)** | `#D97757` (text `#A54829`) | `#D97757` (hover `#E4896A`) | Primary pill CTAs (`#06100B` ink), active highlights, focus rings |
+| **Liquid Panels (`.provider-strip`, `.settings-section`)** | `rgba(255, 255, 255, 0.74)` | `rgba(23, 21, 19, 0.58)` | `20px` frosted glass containers with inner specular catchlights |
+| **3D Cards (`.provider-card`, `.session-card`)** | `rgba(255, 255, 255, 0.82)` | `rgba(26, 24, 21, 0.66)` | `16px` beveled gradient border + subtle lift & terracotta rim on hover |
 | **Sliding Nav Bubble (`.lg-bubble`)** | Specular dark + terracotta rim | Alabaster + terracotta rim | Spring-translated pill indicator (`cubic-bezier(0.34, 1.4, 0.64, 1)`) |
 | **Primary CTAs & Controls** | Pill (`9999px`) | Pill (`9999px`) | Full-pill buttons with `6px` terracotta halo hover, `28px` modals, `14px` inputs |
 | **Typography** | `Geist` + `Geist Mono` | `Geist` + `Geist Mono` | Monospace `tabular-nums` for key indices, versions, and context counters |
@@ -96,68 +96,52 @@ Free-tier availability and limits are controlled by each provider and may change
 
 <a id="install"></a>
 
-> [!IMPORTANT]
-> **Which UI & version gets installed?**
-> - `irm https://astral.sh/uv/install.ps1 | iex` **only installs `uv`**, not Free Claude Code.
-> - Upstream `Alishahryar1/free-claude-code` scripts (`install.ps1` / `install.sh`) install the upstream PyPI package with Alishahryar1's original UI.
-> - To get **this Claude Liquid-Glass UI & NVIDIA NIM multi-key failover**, always install from **`git+https://github.com/amangovindrao/free-claude.git`**.
+### 1. One-Command Install (Install `uv`, Claude Code CLI, and This Edition)
 
-### 1. Install `uv`, Coding Agent CLI, and This Edition
+Each one-command installer installs `uv`, Claude Code CLI, and **this Claude Liquid-Glass UI + NVIDIA multi-key failover repository** (`amangovindrao/free-claude`) directly:
 
-#### Step A — Install `uv` and Claude Code CLI (if not already installed)
-
-Windows PowerShell:
+#### Run this on Windows (PowerShell)
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-powershell -ExecutionPolicy ByPass -c "irm https://claude.ai/install.ps1 | iex"
+irm "https://raw.githubusercontent.com/amangovindrao/free-claude/main/scripts/quick-install.ps1" | iex
 ```
 
-macOS / Linux:
+#### Run this on macOS (Terminal)
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-curl -fsSL https://claude.ai/install.sh | sh
+curl -fsSL "https://raw.githubusercontent.com/amangovindrao/free-claude/main/scripts/quick-install.sh" | sh
 ```
 
-*(Already ran Alishahryar1's interactive installer for coding agents + RTK/Headroom? Skip Step A and go straight to Step B to switch to this Liquid-Glass edition cleanly.)*
-
-#### Step B — Install This Repository (`amangovindrao/free-claude`)
+#### Run this on Linux (Terminal)
 
 ```bash
-uv tool install --force git+https://github.com/amangovindrao/free-claude.git
-```
-
-Or install with local Whisper voice-note transcription:
-
-```bash
-uv tool install --force "free-claude-code[voice_local] @ git+https://github.com/amangovindrao/free-claude.git"
+curl -fsSL "https://raw.githubusercontent.com/amangovindrao/free-claude/main/scripts/quick-install.sh" | sh
 ```
 
 *(Prefer running from a local git checkout? Run `git clone https://github.com/amangovindrao/free-claude.git && cd free-claude && uv run fcc-server`.)*
 
 ---
 
-### 2. Start FCC
+### 2. Start `fcc-server`
 
-#### Windows / macOS
+#### Run this on Windows / macOS
 
 Open **Free Claude Code** (`fcc-desktop`), or run `fcc-server` in your terminal.
 
-#### Linux / Terminal
+#### Run this on Linux
 
 ```bash
 fcc-server
 ```
 
-FCC opens **your Claude Liquid-Glass Admin UI** at `http://127.0.0.1:8082/admin` (plus the interactive setup landing guide at `http://127.0.0.1:8082/welcome`). When using `fcc-server`, keep its terminal open.
+FCC opens **your Claude Liquid-Glass Admin UI** at `http://127.0.0.1:8082/admin` (plus the setup guide at `http://127.0.0.1:8082/welcome` and visitor/click telemetry under **Analytics**). Keep `fcc-server` running while coding.
 
 ---
 
 <a id="nvidia-nim-provider"></a>
 <a id="nvidia-nim-multi-key"></a>
 
-### 3. Configure NVIDIA NIM (Step-by-Step With Graphics)
+### 3. Add Key (NVIDIA NIM Step-by-Step With Graphics)
 
 1. **Create API Key(s):** Sign in at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) and click **Generate API Key** (`nvapi-...`). Create **2 or more keys** if you want automatic failover when one key hits its limit.
 2. **Open NVIDIA NIM in Providers:** Open `http://127.0.0.1:8082/admin`, scroll to **Providers → Cloud providers → NVIDIA NIM**, and click **Configure**.
@@ -166,7 +150,7 @@ FCC opens **your Claude Liquid-Glass Admin UI** at `http://127.0.0.1:8082/admin`
   <img src="assets/step-nvidia-card.png" alt="Step 2: Click Configure on the NVIDIA NIM provider card" width="700">
 </div>
 
-3. **Add Your API Key(s) & Save:** Click **Add key** for each NVIDIA NIM key (`Key 1`, `Key 2`, ...), paste your keys, reorder with drag handles if desired, and click **Save**.
+3. **Add Key(s) & Click Save:** Click **Add key** for each NVIDIA NIM key (`Key 1`, `Key 2`, ...), paste your keys, reorder with drag handles if desired, and click **Save**.
 
 <div align="center">
   <img src="assets/nvidia-key-failover.png" alt="Step 3: Enter numbered NVIDIA NIM API keys and click Save" width="700">
@@ -178,12 +162,15 @@ FCC opens **your Claude Liquid-Glass Admin UI** at `http://127.0.0.1:8082/admin`
   <img src="assets/step-model-config.png" alt="Step 4: Choose your NVIDIA NIM model under Model Config and click Apply" width="700">
 </div>
 
-> **How Automatic NVIDIA Key Switching Works:**
-> - **Sticky Active Key:** Requests stay pinned to the current healthy key (`Key 1` first).
-> - **Instant Failover on Limits:** If `Key 1` hits `429` rate limits, `402` quota exhaustion, or auth errors, FCC puts only `Key 1` on cooldown (honoring `Retry-After`) and switches immediately to `Key 2` (then `Key 3`, etc.) without failing your prompt.
-> - **Isolated Per-Key Capacity:** Each NVIDIA NIM key tracks its own concurrency/rate limiter capacity, plus automatic key failover for model discovery (`/models`) and NIM voice transcription. Other providers remain untouched.
+### 4. Start `fcc-claude` & Use It
 
-To protect the local proxy with a bearer token, enable **Require API Authentication** under **Providers → Runtime** in Admin.
+After adding your key, keep `fcc-server` running, open your project folder in a new terminal, and run:
+
+```bash
+fcc-claude
+```
+
+Inside Claude Code, type your prompts normally, use `/model` anytime to check or switch models (`nvidia_nim/...`), and let automatic NVIDIA multi-key rotation handle limits in the background.
 
 ---
 
@@ -634,12 +621,11 @@ fcc-doctor
 
 - [GitHub Repository (`amangovindrao/free-claude`)](https://github.com/amangovindrao/free-claude)
 - [Report bugs or request features](https://github.com/amangovindrao/free-claude/issues)
-- [Upstream project (`Alishahryar1/free-claude-code`)](https://github.com/Alishahryar1/free-claude-code)
 - [Contributing guide](CONTRIBUTING.md)
 
 ## Maintainers
 
-See [MAINTAINERS.md](MAINTAINERS.md) for upstream maintainers and attribution.
+Special thanks to **Alishahryar1**. See [MAINTAINERS.md](MAINTAINERS.md) for attribution.
 
 ## License
 

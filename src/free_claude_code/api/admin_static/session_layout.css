@@ -65,15 +65,15 @@
     height: 32px;
   }
   .app-shell.session-active .section-nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
   }
   .app-shell.session-active .nav-link {
     justify-content: center;
     min-height: 32px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     text-align: center;
-    font-size: 11px;
+    font-size: 10px;
   }
   .app-shell.session-active .nav-icon {
     display: none;
